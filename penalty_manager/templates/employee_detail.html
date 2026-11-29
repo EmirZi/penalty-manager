@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block title %}{{ emp.name }}{% endblock %}
+{% from "_macros.html" import table with context %}
+{% block content %}
+<div class="page-head"><h1>{{ emp.name }}</h1><a class="btn" href="{{ url_for('penalties.new') }}?game_id={{ emp.game_id }}">＋ Новое взыскание</a></div>
+<div class="stats small">
+  <div class="stat c-gray"><span class="ico">🆔</span><div><b>{{ emp.game_id }}</b><small>ID</small></div></div>
+  <div class="stat c-gray"><span class="ico">🎖</span><div><b>{{ emp.rank }}</b><small>Должность</small></div></div>
+  <div class="stat c-gray"><span class="ico">🏢</span><div><b>{{ emp.department }}</b><small>Отдел</small></div></div>
+  <div class="stat c-red"><span class="ico">🔴</span><div><b>{{ stats.active }}</b><small>Активных</small></div></div>
+  <div class="stat c-gray"><span class="ico">📁</span><div><b>{{ stats.total }}</b><small>Всего за всё время</small></div></div>
+</div>
+<section class="card"><h2>Активные взыскания</h2>{{ table(active, user.role == 'admin') }}</section>
+<section class="card"><h2>История взысканий</h2>{{ table(items, user.role == 'admin') }}</section>
+{% endblock %}

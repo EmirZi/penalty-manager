@@ -1,0 +1,52 @@
+{% extends "base.html" %}{% block title %}Настройки{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Настройки</h1></div>
+<div class="cols">
+<form method="post" action="{{ url_for('settings.save') }}" class="card form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <h2>Общие</h2>
+  <label>Название системы<input name="system_name" value="{{ s.system_name }}" maxlength="60"></label>
+  <label>Часовой пояс<input name="timezone" list="tzs" value="{{ s.timezone }}"><datalist id="tzs">{% for z in timezones %}<option value="{{ z }}">{% endfor %}</datalist></label>
+  <label>Время проверки (уведомления в день обновления — не раньше)<input type="time" name="notify_time" value="{{ s.notify_time }}" required></label>
+  <h2>Discord</h2>
+  <label class="check"><input type="checkbox" name="discord_enabled" {{ 'checked' if s.discord_enabled }}> Включить уведомления</label>
+  <label>Webhook URL <small class="muted">{{ 'сейчас: ' ~ webhook_mask if webhook_set else 'не задан' }}</small>
+    <input name="webhook" type="password" autocomplete="off" placeholder="{{ 'оставьте пустым, чтобы не менять' if webhook_set else 'https://discord.com/api/webhooks/…' }}"></label>
+  {% if webhook_set %}<label class="check"><input type="checkbox" name="clear_webhook"> Удалить сохранённый Webhook</label>{% endif %}
+  <h2>Резервное копирование</h2>
+  <label class="check"><input type="checkbox" name="backup_enabled" {{ 'checked' if s.backup_enabled }}> Автоматические копии</label>
+  <div class="grid2"><label>Интервал, часов<input type="number" name="backup_interval_hours" min="1" max="168" value="{{ s.backup_interval_hours }}"></label>
+  <label>Хранить автокопий<input type="number" name="backup_keep" min="5" max="500" value="{{ s.backup_keep }}"></label></div>
+  <div class="actions"><button class="btn">Сохранить настройки</button></div>
+</form>
+
+<div>
+<section class="card"><h2>Состояние системы</h2>
+  <dl class="info"><dt>Последняя проверка</dt><dd>{{ s.last_check|dt }}<br><small class="muted">{{ s.last_check_result or '—' }}</small></dd>
+  <dt>Последняя копия</dt><dd>{{ s.last_backup|dt }}</dd></dl>
+  <div class="row-gap">
+    {% for ep, label in [('settings.discord_check', '🔌 Проверить соединение'), ('settings.discord_test', '📨 Тестовое уведомление'), ('settings.run_check', '⏱ Проверить сроки сейчас')] %}
+    <form method="post" action="{{ url_for(ep) }}" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn ghost sm">{{ label }}</button></form>{% endfor %}
+  </div>
+  {% if history %}<h3>Последние отправки</h3><ul class="timeline">{% for h in history %}<li>{{ '✅' if h.ok else '❌' }} {{ h.employee }} <small class="muted">· {{ h.kind }} · {{ h.at|dt }}{{ ' · ' ~ h.error if h.error }}</small></li>{% endfor %}</ul>{% endif %}
+</section>
+
+<section class="card"><h2>Данные</h2>
+  <div class="row-gap">
+    <a class="btn ghost sm" href="{{ url_for('settings.export') }}">⬇ Экспорт JSON</a>
+    <form method="post" action="{{ url_for('settings.backup_now') }}" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn ghost sm">💾 Создать копию сейчас</button></form>
+  </div>
+  <form method="post" action="{{ url_for('settings.import_') }}" enctype="multipart/form-data" class="form" data-confirm-submit="Импортировать файл? Текущие данные будут заменены (страховочная копия создаётся автоматически).">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Импорт резервной копии (JSON)<input type="file" name="file" accept=".json,application/json" required></label>
+    <button class="btn danger sm">Импортировать</button>
+  </form>
+  <h3>Копии на сервере</h3>
+  <div class="table-wrap"><table class="tbl compact"><tbody>
+  {% for b in backups[:15] %}<tr><td>{{ b.name }}<br><small class="muted">{{ b.size_kb }} КБ · {{ b.mtime.strftime('%d.%m.%Y %H:%M') }}</small></td>
+  <td class="acts"><a class="ib" href="{{ url_for('settings.backup_download', name=b.name) }}" title="Скачать">⬇</a>
+  <button type="button" class="ib dng" title="Восстановить" data-confirm="Восстановить данные из {{ b.name }}? Текущие данные будут заменены (страховочная копия создаётся)." data-action="{{ url_for('settings.restore') }}" data-name="{{ b.name }}">♻</button></td></tr>
+  {% else %}<tr><td class="empty">Копий пока нет</td></tr>{% endfor %}</tbody></table></div>
+</section>
+</div></div>
+{% endblock %}

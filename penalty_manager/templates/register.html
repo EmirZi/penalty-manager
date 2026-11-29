@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block title %}Регистрация{% endblock %}
+{% block content %}
+<div class="auth-card">
+  <div class="brand big"><i class="logo"></i>{{ system_name }}</div>
+  <h2>Регистрация</h2>
+  <p class="muted">Учётную запись должен подтвердить администратор.</p>
+  <form method="post" class="form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Логин<input name="username" required minlength="3" maxlength="32" autocomplete="username"></label>
+    <label>Пароль (от 8 символов)<input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
+    <label>Повторите пароль<input type="password" name="password2" required minlength="8" autocomplete="new-password"></label>
+    <button class="btn block">Отправить заявку</button>
+  </form>
+  <p class="muted center"><a href="{{ url_for('auth.login') }}">← Ко входу</a></p>
+</div>
+{% endblock %}

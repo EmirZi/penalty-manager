@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block title %}Первоначальная настройка{% endblock %}
+{% block content %}
+<div class="auth-card">
+  <div class="brand big"><i class="logo"></i>{{ system_name }}</div>
+  <h2>Первоначальная настройка</h2>
+  <p class="muted">Создайте первого администратора. Эта страница доступна только пока в системе нет пользователей.</p>
+  <form method="post" class="form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Логин<input name="username" required minlength="3" maxlength="32" autofocus></label>
+    <label>Пароль (от 8 символов)<input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
+    <label>Повторите пароль<input type="password" name="password2" required minlength="8" autocomplete="new-password"></label>
+    <button class="btn block">Создать администратора</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% from "_macros.html" import table with context %}
+{% set cards = [
+ ("Всего взысканий", stats.total, "📁", "gray", ""),
+ ("Активные", stats.active, "🔴", "red", "?status=active"),
+ ("Обновить сегодня", stats.today, "⏰", "red", "?flt=today"),
+ ("Просроченные", stats.overdue, "🔥", "red", "?flt=overdue"),
+ ("Отработанные", stats.worked, "✅", "green", "?status=worked"),
+ ("Обжалованные", stats.appealed, "⚖️", "orange", "?status=appealed"),
+ ("Решение прокурора", stats.prosecutor, "🏛", "purple", "?status=prosecutor"),
+ ("Уволенные сотрудники", stats.fired_employees, "🚪", "gray", "?status=fired"),
+ ("Аннулированные", stats.annulled, "🚫", "dark", "?status=annulled")] %}
+<div class="stats">
+{% for title, n, icon, color, q in cards %}
+  <a class="stat c-{{ color }}" href="{{ url_for('penalties.list_') }}{{ q }}"><span class="ico">{{ icon }}</span><div><b>{{ n }}</b><small>{{ title }}</small></div></a>
+{% endfor %}
+</div>
+<section class="card">
+  <h2>Требуют внимания <small class="muted">— по ближайшей дате обновления</small></h2>
+  {{ table(attention, user.role == 'admin') }}
+</section>

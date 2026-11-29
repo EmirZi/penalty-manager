@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block title %}Вход{% endblock %}
+{% block content %}
+<div class="auth-card">
+  <div class="brand big"><i class="logo"></i>{{ system_name }}</div>
+  <h2>Вход в систему</h2>
+  <form method="post" class="form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Логин<input name="username" autocomplete="username" required autofocus></label>
+    <label>Пароль<input type="password" name="password" autocomplete="current-password" required></label>
+    <button class="btn block">Войти</button>
+  </form>
+  <p class="muted center">Нет аккаунта? <a href="{{ url_for('auth.register') }}">Подать заявку</a></p>
+</div>
+{% endblock %}

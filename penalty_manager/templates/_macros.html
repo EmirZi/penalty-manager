@@ -1,0 +1,42 @@
+{% macro status_badge(s) %}<span class="badge b-{{ statuses[s][1] }}">{{ statuses[s][0] }}</span>{% endmacro %}
+
+{% macro indicator(p) %}{% if p.state == 'overdue' %}<span class="ind over">{{ p.label }}</span>{% elif p.state == 'today' %}<span class="ind due">{{ p.label }}</span>{% elif p.state in ('soon', 'ok') %}<span class="ind {{ p.state }}">{{ p.label }}</span>{% endif %}{% endmacro %}
+
+{% macro status_form(p, status, cls, text, title='') %}
+<form method="post" action="{{ url_for('penalties.set_status', pid=p.id) }}" class="inline">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="next" value="{{ request.full_path }}">
+  <input type="hidden" name="status" value="{{ status }}"><button class="{{ cls }}" title="{{ title }}">{{ text }}</button>
+</form>
+{% endmacro %}
+
+{% macro table(items, admin) %}
+<div class="table-wrap"><table class="tbl">
+<thead><tr><th>Сотрудник</th><th>ID</th><th>Должность</th><th>Отдел</th><th>Тип</th><th>Выдано</th><th>Отработка до</th><th>Обновить</th><th>Статус</th><th>Выдал</th><th></th></tr></thead>
+<tbody>
+{% for p in items %}
+<tr class="{{ 'row-due' if p.needs_update }}">
+  <td><a href="{{ url_for('employees.detail', eid=p.employee_id) }}">{{ p.employee.name }}</a></td>
+  <td>{{ p.employee.game_id }}</td><td>{{ p.employee.rank }}</td><td>{{ p.employee.department }}</td>
+  <td>{{ p.type }}</td><td>{{ p.issued_date|d }}</td><td>{{ p.work_until|d }}</td>
+  <td>{{ p.update_date|d }}<br>{{ indicator(p) }}</td>
+  <td>{% if admin %}
+    <form method="post" action="{{ url_for('penalties.set_status', pid=p.id) }}" class="inline">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="next" value="{{ request.full_path }}">
+      <select name="status" class="sel s-{{ statuses[p.status][1] }}" data-autosubmit>
+        {% for k, v in statuses.items() %}<option value="{{ k }}" {{ 'selected' if k == p.status }}>{{ v[0] }}</option>{% endfor %}
+      </select></form>
+    {% else %}{{ status_badge(p.status) }}{% endif %}</td>
+  <td>{{ p.issued_by }}</td>
+  <td class="acts">
+    <a class="ib" title="Открыть" href="{{ url_for('penalties.detail', pid=p.id) }}">👁</a>
+    <button type="button" class="ib" title="Копировать" data-copy="{{ p|copy_text }}">📋</button>
+    {% if admin %}
+      <a class="ib" title="Редактировать" href="{{ url_for('penalties.edit', pid=p.id) }}">✎</a>
+      {% if p.status == 'active' %}{{ status_form(p, 'worked', 'ib ok', '✓', 'Отработал') }}{% endif %}
+      <button type="button" class="ib dng" title="Удалить" data-confirm="Удалить взыскание «{{ p.type }}» сотрудника {{ p.employee.name }}? Снимок записи останется в журнале." data-action="{{ url_for('penalties.delete', pid=p.id) }}">🗑</button>
+    {% endif %}
+  </td>
+</tr>
+{% else %}<tr><td colspan="11" class="empty">Записей нет</td></tr>{% endfor %}
+</tbody></table></div>
+{% endmacro %}

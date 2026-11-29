@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% block title %}Взыскания{% endblock %}
+{% from "_macros.html" import table with context %}
+{% block content %}
+<div class="page-head"><h1>Взыскания <small class="muted">{{ items|length }}</small></h1>
+  <div class="row-gap">
+    <a class="btn ghost" href="{{ url_for('penalties.export_csv', **f.to_dict()) }}">⬇ CSV</a>
+    <a class="btn" href="{{ url_for('penalties.new') }}">＋ Добавить</a>
+  </div></div>
+<form method="get" class="filters card">
+  <input name="q" value="{{ f.get('q', '') }}" placeholder="🔍 Имя или ID">
+  <select name="type" data-autosubmit><option value="">Все типы</option>{% for t in penalty_types %}<option {{ 'selected' if f.get('type') == t }}>{{ t }}</option>{% endfor %}</select>
+  <select name="status" data-autosubmit><option value="">Все статусы</option>{% for k, v in statuses.items() %}<option value="{{ k }}" {{ 'selected' if f.get('status') == k }}>{{ v[0] }}</option>{% endfor %}</select>
+  <select name="dept" data-autosubmit><option value="">Все отделы</option>{% for d in departments %}<option {{ 'selected' if f.get('dept') == d }}>{{ d }}</option>{% endfor %}</select>
+  <select name="flt" data-autosubmit>
+    <option value="">Любые сроки</option>
+    <option value="due" {{ 'selected' if f.get('flt') == 'due' }}>Требуют обновления</option>
+    <option value="today" {{ 'selected' if f.get('flt') == 'today' }}>Сегодня</option>
+    <option value="overdue" {{ 'selected' if f.get('flt') == 'overdue' }}>Просроченные</option></select>
+  <select name="sort" data-autosubmit>
+    {% for k, l in [('issued_desc','Выдача: новые'),('issued_asc','Выдача: старые'),('update_asc','Обновление: ближайшие'),('update_desc','Обновление: поздние')] %}<option value="{{ k }}" {{ 'selected' if f.get('sort', 'issued_desc') == k }}>{{ l }}</option>{% endfor %}</select>
+  <button class="btn sm">Найти</button><a class="btn ghost sm" href="{{ url_for('penalties.list_') }}">Сброс</a>
+</form>
+<section class="card">{{ table(items, user.role == 'admin') }}</section>
+{% endblock %}

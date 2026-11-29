@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}Сотрудники{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Сотрудники <small class="muted">{{ employees|length }}</small></h1></div>
+<form method="get" class="filters card"><input name="q" value="{{ q }}" placeholder="🔍 Имя или ID"><button class="btn sm">Найти</button></form>
+<section class="card"><div class="table-wrap"><table class="tbl">
+<thead><tr><th>Имя</th><th>ID</th><th>Должность</th><th>Отдел</th><th>Всего</th><th>Активных</th><th>К обновлению</th></tr></thead><tbody>
+{% for e in employees %}<tr class="{{ 'row-due' if e.due }}"><td><a href="{{ url_for('employees.detail', eid=e.id) }}">{{ e.name }}</a></td><td>{{ e.game_id }}</td><td>{{ e.rank }}</td><td>{{ e.department }}</td><td>{{ e.total }}</td><td>{{ e.active }}</td><td>{{ e.due or '—' }}</td></tr>
+{% else %}<tr><td colspan="7" class="empty">Сотрудников нет</td></tr>{% endfor %}
+</tbody></table></div></section>
+{% endblock %}

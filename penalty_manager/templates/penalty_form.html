@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block title %}{{ 'Новое взыскание' if mode == 'new' else 'Редактирование' }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ 'Новое взыскание' if mode == 'new' else 'Редактирование взыскания' }}</h1></div>
+<form method="post" class="card form grid2" id="pform" data-lookup="/api/employee/">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>ID сотрудника (игровой / статический)<input name="game_id" value="{{ v.get('game_id', '') }}" required maxlength="32" {{ 'readonly' if mode == 'edit' else 'autofocus' }}></label>
+  <label>Имя и фамилия<input name="name" value="{{ v.get('name', '') }}" required maxlength="100"></label>
+  <label>Должность / ранг<input name="rank" value="{{ v.get('rank', '') }}" required maxlength="64"></label>
+  <label>Отдел<input name="department" list="depts" value="{{ v.get('department', '') }}" required maxlength="64"><datalist id="depts">{% for d in departments %}<option value="{{ d }}">{% endfor %}</datalist></label>
+  <label>Тип взыскания<select name="type" required><option value="">— выберите —</option>{% for t in penalty_types %}<option {{ 'selected' if v.get('type') == t }}>{{ t }}</option>{% endfor %}</select></label>
+  <label>Кто выдал<input name="issued_by" value="{{ v.get('issued_by', '') }}" required maxlength="100"></label>
+  <label>Дата выдачи<input type="date" name="issued_date" value="{{ v.get('issued_date', '') }}" required></label>
+  <label>Отработка до (включительно)<input type="date" name="work_until" value="{{ v.get('work_until', '') }}" required>
+    <span class="quick">Быстро: <button type="button" data-days="2">2 дня</button><button type="button" data-days="3">3 дня</button><button type="button" data-days="5">5 дней</button><button type="button" data-days="7">7 дней</button></span></label>
+  <label class="wide">Причина<textarea name="reason" rows="3" required maxlength="1000">{{ v.get('reason', '') }}</textarea></label>
+  <label class="wide">Дополнительный комментарий<textarea name="comment" rows="2" maxlength="2000">{{ v.get('comment', '') }}</textarea></label>
+  <p class="muted wide" id="ud-hint"></p>
+  <div class="actions wide"><a class="btn ghost" href="{{ url_for('penalties.list_') }}">Отмена</a><button class="btn">{{ 'Добавить взыскание' if mode == 'new' else 'Сохранить' }}</button></div>
+</form>
+{% endblock %}

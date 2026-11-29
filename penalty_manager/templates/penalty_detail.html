@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% block title %}Взыскание{% endblock %}
+{% from "_macros.html" import status_badge, indicator, status_form with context %}
+{% block content %}
+<div class="page-head"><h1>{{ p.type }} <small class="muted">— {{ p.employee.name }}</small></h1>
+  <div class="row-gap">
+    <button type="button" class="btn ghost" data-copy="{{ p|copy_text }}">📋 Копировать</button>
+    {% if user.role == 'admin' %}<a class="btn ghost" href="{{ url_for('penalties.edit', pid=p.id) }}">✎ Изменить</a>
+    <button type="button" class="btn danger" data-confirm="Удалить это взыскание? Снимок записи останется в журнале." data-action="{{ url_for('penalties.delete', pid=p.id) }}">🗑 Удалить</button>{% endif %}
+  </div></div>
+<div class="cols">
+<section class="card"><h2>Информация</h2>
+  <dl class="info">
+    <dt>Сотрудник</dt><dd><a href="{{ url_for('employees.detail', eid=p.employee_id) }}">{{ p.employee.name }}</a> · ID {{ p.employee.game_id }}</dd>
+    <dt>Должность / отдел</dt><dd>{{ p.employee.rank }} · {{ p.employee.department }}</dd>
+    <dt>Статус</dt><dd>{{ status_badge(p.status) }} <small class="muted">с {{ p.status_changed_at|dt }}</small></dd>
+    <dt>Выдано</dt><dd>{{ p.issued_date|d }} ({{ p.issued_by }})</dd>
+    <dt>Отработка до</dt><dd>{{ p.work_until|d }} включительно</dd>
+    <dt>Дата обновления</dt><dd>{{ p.update_date|d }} {{ indicator(p) }}</dd>
+    <dt>Причина</dt><dd class="pre">{{ p.reason }}</dd>
+    {% if p.comment %}<dt>Комментарий</dt><dd class="pre">{{ p.comment }}</dd>{% endif %}
+    <dt>Discord</dt><dd>{% if p.notification.sent %}отправлено {{ p.notification.sent_at|dt }}{% elif p.notification.last_error %}ошибка (попыток {{ p.notification.attempts }}): {{ p.notification.last_error }}{% else %}не отправлялось{% endif %}</dd>
+    <dt>Создано</dt><dd>{{ p.created_at|dt }} · {{ p.created_by }}</dd>
+  </dl>
+  {% if user.role == 'admin' and p.status != 'worked' %}<div class="actions">{{ status_form(p, 'worked', 'btn ok', '✓ Отметить «Отработал»') }}</div>{% endif %}
+</section>
+<section class="card"><h2>История</h2>
+  <ul class="timeline">
+  {% for h in p.status_history|reverse %}<li><b>{{ statuses[h.to][0] }}</b>{% if h['from'] %} <small class="muted">(было: {{ statuses[h['from']][0] }})</small>{% endif %}<br><small class="muted">{{ h.at|dt }} · {{ h.by }}</small></li>{% endfor %}
+  {% for e in history if e.action != 'penalty.status' %}<li>{{ e.action }}<br>{% for k in (e.new or {}) %}<small>{{ k }}: {{ (e.old or {}).get(k, '—') }} → {{ e.new[k] }}</small><br>{% endfor %}<small class="muted">{{ e.ts|dt }} · {{ e.user }}</small></li>{% endfor %}
+  </ul>
+</section></div>
+{% endblock %}

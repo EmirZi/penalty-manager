@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block title %}Панель{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Панель управления</h1><a class="btn" href="{{ url_for('penalties.new') }}">＋ Добавить взыскание</a></div>
+<div id="dash" data-url="{{ url_for('dashboard.partial') }}">{% include "_dashboard_body.html" %}</div>
+{% endblock %}

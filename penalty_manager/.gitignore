@@ -1,0 +1,8 @@
+.env
+data/*.json
+data/backups/*
+!data/backups/.gitkeep
+__pycache__/
+*.pyc
+venv/
+.venv/

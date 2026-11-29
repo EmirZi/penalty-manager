@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% block title %}Пользователи{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Пользователи</h1></div>
+<section class="card"><div class="table-wrap"><table class="tbl">
+<thead><tr><th>Логин</th><th>Создан</th><th>Роль</th><th>Доступ</th><th></th></tr></thead><tbody>
+{% for u in users %}<tr>
+  <td>{{ u.username }}{% if u.id == user.id %} <small class="muted">(вы)</small>{% endif %}</td><td>{{ u.created_at|dt }}</td>
+  <td><select name="role" class="sel" form="uf-{{ u.id }}">{% for k, l in roles.items() %}<option value="{{ k }}" {{ 'selected' if k == u.role }}>{{ l }}</option>{% endfor %}</select></td>
+  <td><select name="active" class="sel" form="uf-{{ u.id }}"><option value="1" {{ 'selected' if u.active|default(true) }}>Активен</option><option value="0" {{ 'selected' if not u.active|default(true) }}>Ожидает / отключён</option></select></td>
+  <td class="acts"><form method="post" id="uf-{{ u.id }}" action="{{ url_for('admin.update', uid=u.id) }}" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn sm ghost">Сохранить</button></form>
+  <button type="button" class="ib dng" title="Удалить" data-confirm="Удалить пользователя {{ u.username }}?" data-action="{{ url_for('admin.delete', uid=u.id) }}">🗑</button></td>
+</tr>{% endfor %}</tbody></table></div></section>
+<div class="cols">
+<form method="post" action="{{ url_for('admin.create') }}" class="card form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <h2>Создать пользователя</h2>
+  <label>Логин<input name="username" required minlength="3" maxlength="32"></label>
+  <label>Пароль (от 8 символов)<input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
+  <label>Роль<select name="role">{% for k, l in roles.items() %}<option value="{{ k }}" {{ 'selected' if k == 'employee' }}>{{ l }}</option>{% endfor %}</select></label>
+  <button class="btn">Создать</button></form>
+<form method="post" class="card form" id="pwform"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <h2>Сбросить пароль</h2>
+  <label>Пользователь<select id="pwuser">{% for u in users %}<option value="{{ url_for('admin.password', uid=u.id) }}">{{ u.username }}</option>{% endfor %}</select></label>
+  <label>Новый пароль<input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
+  <button class="btn">Изменить пароль</button></form>
+</div>
+{% endblock %}

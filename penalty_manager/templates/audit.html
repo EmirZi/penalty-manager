@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block title %}Журнал действий{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Журнал действий</h1><span class="badge {{ 'b-green' if ok else 'b-red' }}">{{ msg }}</span></div>
+<section class="card"><p class="muted">Записи только добавляются и защищены цепочкой хешей; последние 300.</p><div class="table-wrap"><table class="tbl">
+<thead><tr><th>Время</th><th>Пользователь</th><th>Действие</th><th>Изменения</th></tr></thead><tbody>
+{% for e in entries %}<tr><td>{{ e.ts|dt }}</td><td>{{ e.user }}</td><td>{{ e.action }}{% if e.note %}<br><small class="muted">{{ e.note }}</small>{% endif %}</td>
+<td>{% set keys = (e.new or e.old or {}).keys()|list %}{% for k in keys %}<small><b>{{ k }}:</b> {% if e.old %}{{ e.old.get(k, '—') }}{% endif %}{% if e.old and e.new %} → {% endif %}{% if e.new %}{{ e.new.get(k, '—') }}{% endif %}</small><br>{% endfor %}</td></tr>
+{% else %}<tr><td colspan="4" class="empty">Записей нет</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}
